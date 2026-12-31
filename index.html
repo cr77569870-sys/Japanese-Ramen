@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拉麵魂 - 日本拉麵小遊戲</title>
+    <style>
+        :root {
+            --bg-color: #2b1d14;
+            --counter-color: #8c5a32;
+            --accent: #e63946;
+            --gold: #ffb703;
+            --cream: #fdf0d5;
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+        }
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--cream);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background: #3d2a1d;
+            border: 4px solid #d4a373;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            text-align: center;
+        }
+        .header {
+            background: var(--accent);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .noren {
+            background: #1d3557;
+            padding: 10px;
+            font-size: 1.4rem;
+            letter-spacing: 6px;
+            border-bottom: 3px dashed #457b9d;
+        }
+        .order-area {
+            padding: 15px;
+            background: #4a3525;
+            min-height: 110px;
+        }
+        .order-ticket {
+            background: var(--cream);
+            color: #222;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border-left: 6px solid var(--accent);
+            box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
+            max-width: 100%;
+        }
+        .order-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .order-items {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        .bowl-area {
+            background: var(--counter-color);
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .bowl {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: #f1faee;
+            border: 12px solid #e63946;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 8px 15px rgba(0,0,0,0.2), 0 8px 15px rgba(0,0,0,0.4);
+            transition: background-color 0.3s;
+            overflow: hidden;
+        }
+        .bowl-broth {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+        .bowl-content {
+            position: relative;
+            z-index: 2;
+            font-size: 2.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            padding: 10px;
+        }
+        .status-msg {
+            height: 24px;
+            margin-top: 10px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+        .controls {
+            padding: 15px;
+            background: #2f2016;
+        }
+        .group-label {
+            font-size: 0.85rem;
+            color: #d4a373;
+            text-align: left;
+            margin: 8px 0 4px;
+        }
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        button {
+            background: #fdf0d5;
+            color: #2b1d14;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 5px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        button:hover {
+            background: #ffe8b6;
+        }
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn-clear {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-serve {
+            background: var(--gold);
+            color: #2b1d14;
+            font-size: 1.1rem;
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .modal {
+            background: #3d2a1d;
+            border: 3px solid var(--gold);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+        }
+        .modal button {
+            margin-top: 15px;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            background: var(--accent);
+            color: white;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="noren">🍜 拉麵魂 🍜</div>
+    <div class="header">
+        <span>💰 ¥<span id="score">0</span></span>
+        <span>🔥 x<span id="combo">0</span></span>
+        <span>⏱️ <span id="time">90</span>s</span>
+    </div>
+
+    <div class="order-area">
+        <div class="order-ticket" id="order-ticket">
+            <div class="order-title">客人點單：</div>
+            <div class="order-items" id="order-text">準備開店...</div>
+        </div>
+    </div>
+
+    <div class="bowl-area">
+        <div class="bowl">
+            <div class="bowl-broth" id="bowl-broth"></div>
+            <div class="bowl-content" id="bowl-content"></div>
+        </div>
+        <div class="status-msg" id="status-msg"></div>
+    </div>
+
+    <div class="controls">
+        <div class="group-label">1. 選擇麵條</div>
+        <div class="btn-grid">
+            <button onclick="setNoodle('細麵')">🍜 細麵</button>
+            <button onclick="setNoodle('粗麵')">🍝 粗麵</button>
+            <button onclick="setNoodle('捲麵')">➰ 捲麵</button>
+        </div>
+
+        <div class="group-label">2. 選擇湯底</div>
+        <div class="btn-grid">
+            <button onclick="setBroth('醬油', '#5c2c16')">🟫 醬油</button>
+            <button onclick="setBroth('豚骨', '#f5ebe0')">⬜ 豚骨</button>
+            <button onclick="setBroth('味噌', '#d4a373')">🟨 味噌</button>
+        </div>
+
+        <div class="group-label">3. 加入配料 (可複選)</div>
+        <div class="btn-grid">
+            <button onclick="addTopping('叉燒', '🥩')">🥩 叉燒</button>
+            <button onclick="addTopping('溏心蛋', '🥚')">🥚 溏心蛋</button>
+            <button onclick="addTopping('蔥花', '🌿')">🌿 蔥花</button>
+            <button onclick="addTopping('海苔', '⬛')">⬛ 海苔</button>
+            <button onclick="addTopping('玉米', '🌽')">🌽 玉米</button>
+            <button onclick="addTopping('魚板', '🍥')">🍥 魚板</button>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-clear" onclick="resetBowl()">🗑️ 重做</button>
+            <button class="btn-serve" onclick="serveRamen()">🔔 上菜！</button>
+        </div>
+    </div>
+</div>
+
+<!-- 開始 / 結束畫面 -->
+<div class="overlay" id="overlay">
+    <div class="modal">
+        <h2 id="modal-title">歡迎光臨拉麵魂！</h2>
+        <p id="modal-desc">在 90 秒內依照客人點單製作拉麵。<br>連擊越高，小費越多！</p>
+        <button onclick="startGame()" id="start-btn">開始營業</button>
+    </div>
+</div>
+
+<script>
+    const NOODLES = ['細麵', '粗麵', '捲麵'];
+    const BROTHS = [
+        { name: '醬油', color: '#5c2c16' },
+        { name: '豚骨', color: '#f5ebe0' },
+        { name: '味噌', color: '#d4a373' }
+    ];
+    const TOPPINGS = [
+        { name: '叉燒', icon: '🥩' },
+        { name: '溏心蛋', icon: '🥚' },
+        { name: '蔥花', icon: '🌿' },
+        { name: '海苔', icon: '⬛' },
+        { name: '玉米', icon: '🌽' },
+        { name: '魚板', icon: '🍥' }
+    ];
+
+    let score = 0;
+    let combo = 0;
+    let timeLeft = 90;
+    let timer = null;
+    let currentOrder = null;
+    let playerBowl = { noodle: null, broth: null, toppings: [] };
+
+    function startGame() {
+        score = 0;
+        combo = 0;
+        timeLeft = 90;
+        updateHUD();
+        document.getElementById('overlay').classList.add('hidden');
+        nextOrder();
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            updateHUD();
+            if (timeLeft <= 0) endGame();
+        }, 1000);
+    }
+
+    function endGame() {
+        clearInterval(timer);
+        document.getElementById('modal-title').textContent = '打烊啦！';
+        document.getElementById('modal-desc').innerHTML = `今日總營業額：<strong>¥${score}</strong><br>表現太棒了，大將！`;
+        document.getElementById('start-btn').textContent = '再玩一局';
+        document.getElementById('overlay').classList.remove('hidden');
+    }
+
+    function nextOrder() {
+        resetBowl();
+        const noodle = NOODLES[Math.floor(Math.random() * NOODLES.length)];
+        const broth = BROTHS[Math.floor(Math.random() * BROTHS.length)];
+        const toppingCount = Math.floor(Math.random() * 3) + 1; // 1~3 種配料
+        const shuffled = [...TOPPINGS].sort(() => 0.5 - Math.random());
+        const chosenToppings = shuffled.slice(0, toppingCount);
+
+        currentOrder = {
+            noodle,
+            broth: broth.name,
+            toppings: chosenToppings.map(t => t.name).sort()
+        };
+
+        const toppingText = chosenToppings.map(t => t.icon + t.name).join(' + ');
+        document.getElementById('order-text').textContent = `${broth.name}湯 / ${noodle} / ${toppingText}`;
+    }
+
+    function setNoodle(name) {
+        playerBowl.noodle = name;
+        renderBowl();
+    }
+
+    function setBroth(name, color) {
+        playerBowl.broth = name;
+        document.getElementById('bowl-broth').style.backgroundColor = color;
+    }
+
+    function addTopping(name, icon) {
+        if (playerBowl.toppings.length < 5) {
+            playerBowl.toppings.push({ name, icon });
+            renderBowl();
+        }
+    }
+
+    function resetBowl() {
+        playerBowl = { noodle: null, broth: null, toppings: [] };
+        document.getElementById('bowl-broth').style.backgroundColor = 'transparent';
+        document.getElementById('bowl-content').innerHTML = '';
+    }
+
+    function renderBowl() {
+        const content = document.getElementById('bowl-content');
+        let html = '';
+        if (playerBowl.noodle) html += `<span title="${playerBowl.noodle}">🍜</span>`;
+        playerBowl.toppings.forEach(t => {
+            html += `<span title="${t.name}">${t.icon}</span>`;
+        });
+        content.innerHTML = html;
+    }
+
+    function serveRamen() {
+        if (!currentOrder) return;
+        const playerToppingsSorted = playerBowl.toppings.map(t => t.name).sort();
+        const isCorrect =
+            playerBowl.noodle === currentOrder.noodle &&
+            playerBowl.broth === currentOrder.broth &&
+            JSON.stringify(playerToppingsSorted) === JSON.stringify(currentOrder.toppings);
+
+        const msgEl = document.getElementById('status-msg');
+        if (isCorrect) {
+            combo++;
+            const earned = 100 + combo * 20;
+            score += earned;
+            msgEl.style.color = '#80ed99';
+            msgEl.textContent = `美味！ +¥${earned} (連擊 x${combo})`;
+            nextOrder();
+        } else {
+            combo = 0;
+            msgEl.style.color = '#ff6b6b';
+            msgEl.textContent = '做錯了！客人有點失望...';
+            resetBowl();
+        }
+        updateHUD();
+    }
+
+    function updateHUD() {
+        document.getElementById('score').textContent = score;
+        document.getElementById('combo').textContent = combo;
+        document.getElementById('time').textContent = timeLeft;
+    }
+</script>
+</body>
+</html>
