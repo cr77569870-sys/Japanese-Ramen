@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>拉麵魂 - 日本拉麵小遊戲</title>
+    <title>拉麵魂 (Ramen Master)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #2b1d14;
@@ -11,259 +13,526 @@
             --accent: #e63946;
             --gold: #ffb703;
             --cream: #fdf0d5;
+            --noren: #1d3557;
         }
         * {
             box-sizing: border-box;
             user-select: none;
-            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            font-family: "Inter", "Microsoft JhengHei", "PingFang TC", sans-serif;
         }
         body {
             margin: 0;
             background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 20%, #3e2a1d 0%, #2b1d14 70%);
             color: var(--cream);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 15px;
+            padding: 12px;
         }
         .game-container {
             width: 100%;
-            max-width: 500px;
+            max-width: 480px;
             background: #3d2a1d;
             border: 4px solid #d4a373;
-            border-radius: 16px;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-            text-align: center;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+            position: relative;
         }
-        .header {
+        .noren {
+            background: var(--noren);
+            padding: 12px 10px;
+            font-size: 1.45rem;
+            font-weight: 900;
+            letter-spacing: 6px;
+            border-bottom: 4px dashed #457b9d;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .hud {
             background: var(--accent);
-            padding: 12px 15px;
+            padding: 10px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-        .noren {
-            background: #1d3557;
-            padding: 10px;
-            font-size: 1.4rem;
-            letter-spacing: 6px;
-            border-bottom: 3px dashed #457b9d;
+            font-weight: 700;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
         }
         .order-area {
-            padding: 15px;
+            padding: 14px 16px;
             background: #4a3525;
-            min-height: 110px;
+            min-height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
         .order-ticket {
             background: var(--cream);
-            color: #222;
-            display: inline-block;
-            padding: 10px 20px;
-            border-radius: 8px;
-            border-left: 6px solid var(--accent);
-            box-shadow: 2px 4px 8px rgba(0,0,0,0.3);
-            max-width: 100%;
-        }
-        .order-title {
-            font-size: 0.9rem;
-            color: #666;
-            margin-bottom: 5px;
-        }
-        .order-items {
-            font-size: 1.1rem;
-            font-weight: bold;
+            color: #2b1d14;
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border-left: 7px solid var(--accent);
+            box-shadow: 2px 6px 14px rgba(0,0,0,0.35);
+            text-align: left;
         }
         .bowl-area {
-            background: var(--counter-color);
-            padding: 25px 15px;
+            background: linear-gradient(180deg, #9c663a 0%, var(--counter-color) 100%);
+            padding: 20px 15px 14px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            position: relative;
+            border-top: 2px solid #b07d4f;
+            border-bottom: 4px solid #5e3b1f;
         }
         .bowl {
-            width: 170px;
-            height: 170px;
+            width: 168px;
+            height: 168px;
             border-radius: 50%;
             background: #f1faee;
-            border: 12px solid #e63946;
+            border: 12px solid var(--accent);
             position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
-            box-shadow: inset 0 8px 15px rgba(0,0,0,0.2), 0 8px 15px rgba(0,0,0,0.4);
-            transition: background-color 0.3s;
+            box-shadow: inset 0 10px 18px rgba(0,0,0,0.25), 0 10px 22px rgba(0,0,0,0.45);
             overflow: hidden;
         }
         .bowl-broth {
             position: absolute;
             inset: 0;
             border-radius: 50%;
-            transition: background-color 0.3s;
+            transition: background-color 0.25s ease;
         }
         .bowl-content {
             position: relative;
             z-index: 2;
-            font-size: 2.2rem;
+            font-size: 2.15rem;
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             align-items: center;
             gap: 4px;
-            padding: 10px;
+            padding: 12px;
+            line-height: 1.1;
+        }
+        .pop-in {
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
         }
         .status-msg {
-            height: 24px;
+            min-height: 24px;
             margin-top: 10px;
-            font-weight: bold;
-            color: var(--gold);
+            font-weight: 700;
+            font-size: 0.98rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
         }
         .controls {
-            padding: 15px;
+            padding: 14px 16px 18px;
             background: #2f2016;
         }
         .group-label {
             font-size: 0.85rem;
+            font-weight: 700;
             color: #d4a373;
-            text-align: left;
-            margin: 8px 0 4px;
+            margin: 10px 0 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .group-label:first-child {
+            margin-top: 0;
         }
         .btn-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 8px;
         }
-        button {
-            background: #fdf0d5;
+        .ing-btn {
+            background: var(--cream);
             color: #2b1d14;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 5px;
-            font-size: 0.95rem;
-            font-weight: bold;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 10px 6px;
+            font-size: 0.92rem;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
+            box-shadow: 0 3px 0 #c9b591;
+            transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
         }
-        button:active {
-            transform: scale(0.95);
+        .ing-btn:hover {
+            background: #fff6e3;
         }
-        button:hover {
-            background: #ffe8b6;
+        .ing-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #c9b591;
+        }
+        .ing-btn.selected {
+            border-color: var(--gold);
+            background: #ffe8a3;
         }
         .action-row {
             display: grid;
             grid-template-columns: 1fr 2fr;
             gap: 10px;
-            margin-top: 15px;
+            margin-top: 14px;
         }
         .btn-clear {
             background: #6c757d;
-            color: white;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #495057;
+            transition: transform 0.08s, box-shadow 0.08s;
+        }
+        .btn-clear:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #495057;
         }
         .btn-serve {
-            background: var(--gold);
+            background: linear-gradient(180deg, #ffd147 0%, var(--gold) 100%);
             color: #2b1d14;
-            font-size: 1.1rem;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 1.12rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #c48b00;
+            transition: transform 0.08s, box-shadow 0.08s;
+        }
+        .btn-serve:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #c48b00;
         }
         .overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.85);
+            background: rgba(20, 12, 8, 0.86);
+            backdrop-filter: blur(4px);
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 10;
+            z-index: 50;
+            padding: 16px;
         }
         .modal {
             background: #3d2a1d;
-            border: 3px solid var(--gold);
-            padding: 30px;
-            border-radius: 16px;
+            border: 4px solid var(--gold);
+            padding: 28px 24px;
+            border-radius: 20px;
             text-align: center;
-            max-width: 350px;
-            width: 90%;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
         }
-        .modal button {
-            margin-top: 15px;
-            padding: 12px 30px;
+        .modal-btn {
+            margin-top: 18px;
+            padding: 12px 32px;
             font-size: 1.1rem;
+            font-weight: 900;
             background: var(--accent);
-            color: white;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #a31f2a;
+            transition: transform 0.08s, box-shadow 0.08s;
         }
-        .hidden { display: none !important; }
+        .modal-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #a31f2a;
+        }
+        .hidden {
+            display: none !important;
+        }
+        /* 地圖巡迴模式樣式 */
+        .map-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            max-height: 460px;
+            background: linear-gradient(160deg, #16324f 0%, #1d4268 45%, #122840 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 3px solid #d4a373;
+            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.6);
+        }
+        .map-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            position: relative;
+            z-index: 2;
+        }
+        .map-fallback {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .city-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            background: rgba(230, 57, 70, 0.92);
+            color: #fff;
+            border: 2px solid #ffb703;
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 0 12px rgba(255, 183, 3, 0.85), 0 3px 8px rgba(0, 0, 0, 0.6);
+            transition: transform 0.15s, background-color 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .city-pin:hover, .city-pin.active {
+            transform: translate(-50%, -50%) scale(1.12);
+            background: #ffb703;
+            color: #2b1d14;
+            border-color: #fff;
+        }
+        .city-pin.cleared {
+            background: rgba(42, 157, 143, 0.95);
+            border-color: #80ed99;
+        }
+        .city-pin::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 183, 3, 0.65);
+            animation: pinPulse 1.8s infinite ease-out;
+            pointer-events: none;
+        }
+        @keyframes pinPulse {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            100% { transform: scale(1.45); opacity: 0; }
+        }
+        .city-card {
+            background: #4a3525;
+            border: 2px solid #d4a373;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-top: 10px;
+            text-align: left;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+        }
+        .header-btn {
+            background: rgba(43, 29, 20, 0.85);
+            color: var(--cream);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 3px 9px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .header-btn:hover {
+            background: var(--gold);
+            color: #2b1d14;
+        }
     </style>
 </head>
 <body>
 
 <div class="game-container">
-    <div class="noren">🍜 拉麵魂 🍜</div>
-    <div class="header">
+    <!-- 藍色暖簾標題 -->
+    <div class="noren flex items-center justify-between px-4">
+        <button type="button" class="header-btn" id="map-toggle-btn" onclick="openMapView()">🗺️ 地圖</button>
+        <span class="tracking-widest">🍜 拉麵魂 🍜</span>
+        <span class="text-xs font-bold bg-amber-400 text-stone-900 px-2 py-0.5 rounded-full" id="city-badge">東京</span>
+    </div>
+
+    <!-- 狀態列：營業額、連擊、倒數計時 -->
+    <div class="hud">
         <span>💰 ¥<span id="score">0</span></span>
         <span>🔥 x<span id="combo">0</span></span>
         <span>⏱️ <span id="time">90</span>s</span>
     </div>
 
-    <div class="order-area">
-        <div class="order-ticket" id="order-ticket">
-            <div class="order-title">客人點單：</div>
-            <div class="order-items" id="order-text">準備開店...</div>
+    <!-- 主遊戲畫面 -->
+    <div id="game-view">
+        <!-- 客人點單區 -->
+        <div class="order-area">
+            <div class="order-ticket">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-xs font-bold text-stone-500">客人點單：</span>
+                    <span class="text-xs font-bold text-red-700" id="order-goal-label">目標 ¥800</span>
+                </div>
+                <div class="text-base sm:text-lg font-extrabold leading-snug" id="order-text">準備開店...</div>
+            </div>
+        </div>
+
+        <!-- 拉麵碗視覺呈現區 -->
+        <div class="bowl-area">
+            <div class="bowl">
+                <div class="bowl-broth" id="bowl-broth"></div>
+                <div class="bowl-content" id="bowl-content"></div>
+            </div>
+            <div class="status-msg text-amber-300" id="status-msg"></div>
+        </div>
+
+        <!-- 食材操作區 -->
+        <div class="controls">
+            <div class="group-label">
+                <span>1. 選擇麵條</span>
+                <span id="selected-noodle" class="text-amber-300 text-xs">未選擇</span>
+            </div>
+            <div class="btn-grid">
+                <button type="button" class="ing-btn" data-type="noodle" data-name="細麵" onclick="setNoodle('細麵', this)">🍜 細麵</button>
+                <button type="button" class="ing-btn" data-type="noodle" data-name="粗麵" onclick="setNoodle('粗麵', this)">🍝 粗麵</button>
+                <button type="button" class="ing-btn" data-type="noodle" data-name="捲麵" onclick="setNoodle('捲麵', this)">➰ 捲麵</button>
+            </div>
+
+            <div class="group-label">
+                <span>2. 選擇湯底</span>
+                <span id="selected-broth" class="text-amber-300 text-xs">未選擇</span>
+            </div>
+            <div class="btn-grid">
+                <button type="button" class="ing-btn" data-type="broth" data-name="醬油" onclick="setBroth('醬油', '#5c2c16', this)">🟫 醬油</button>
+                <button type="button" class="ing-btn" data-type="broth" data-name="豚骨" onclick="setBroth('豚骨', '#f5ebe0', this)">⬜ 豚骨</button>
+                <button type="button" class="ing-btn" data-type="broth" data-name="味噌" onclick="setBroth('味噌', '#d4a373', this)">🟨 味噌</button>
+            </div>
+
+            <div class="group-label">
+                <span>3. 加入配料 (可複選)</span>
+                <span id="selected-toppings-count" class="text-amber-300 text-xs">0 / 5</span>
+            </div>
+            <div class="btn-grid">
+                <button type="button" class="ing-btn" onclick="addTopping('叉燒', '🥩')">🥩 叉燒</button>
+                <button type="button" class="ing-btn" onclick="addTopping('溏心蛋', '🥚')">🥚 溏心蛋</button>
+                <button type="button" class="ing-btn" onclick="addTopping('蔥花', '🌿')">🌿 蔥花</button>
+                <button type="button" class="ing-btn" onclick="addTopping('海苔', '⬛')">⬛ 海苔</button>
+                <button type="button" class="ing-btn" onclick="addTopping('玉米', '🌽')">🌽 玉米</button>
+                <button type="button" class="ing-btn" onclick="addTopping('魚板', '🍥')">🍥 魚板</button>
+            </div>
+
+            <div class="action-row">
+                <button type="button" class="btn-clear" onclick="resetBowl()">🗑️ 重做</button>
+                <button type="button" class="btn-serve" onclick="serveRamen()">🔔 上菜！</button>
+            </div>
         </div>
     </div>
 
-    <div class="bowl-area">
-        <div class="bowl">
-            <div class="bowl-broth" id="bowl-broth"></div>
-            <div class="bowl-content" id="bowl-content"></div>
-        </div>
-        <div class="status-msg" id="status-msg"></div>
-    </div>
-
-    <div class="controls">
-        <div class="group-label">1. 選擇麵條</div>
-        <div class="btn-grid">
-            <button onclick="setNoodle('細麵')">🍜 細麵</button>
-            <button onclick="setNoodle('粗麵')">🍝 粗麵</button>
-            <button onclick="setNoodle('捲麵')">➰ 捲麵</button>
+    <!-- 日本拉麵巡迴地圖畫面 -->
+    <div id="map-view" class="hidden p-3 bg-[#2f2016]">
+        <div class="flex justify-between items-center mb-2">
+            <h3 class="text-sm font-black text-amber-300">🗺️ 日本拉麵巡迴地圖</h3>
+            <span class="text-xs text-amber-100/80" id="map-progress">已征服 0 / 5 城市</span>
         </div>
 
-        <div class="group-label">2. 選擇湯底</div>
-        <div class="btn-grid">
-            <button onclick="setBroth('醬油', '#5c2c16')">🟫 醬油</button>
-            <button onclick="setBroth('豚骨', '#f5ebe0')">⬜ 豚骨</button>
-            <button onclick="setBroth('味噌', '#d4a373')">🟨 味噌</button>
+        <div class="map-wrapper">
+            <!-- 備用 CSS/SVG 風格化日本地圖 (當本機圖片無法載入時顯示) -->
+            <div class="map-fallback">
+                <svg viewBox="0 0 300 400" class="w-full h-full opacity-90" aria-hidden="true">
+                    <path d="M210,35 Q245,45 255,75 Q225,85 205,105 Q195,90 210,35 Z" fill="#3a6b35" stroke="#8ab17d" stroke-width="2"/>
+                    <path d="M200,112 Q215,120 212,135 Q195,135 190,122 Z" fill="#3a6b35" stroke="#8ab17d" stroke-width="2"/>
+                    <path d="M198,138 Q220,175 210,235 Q190,265 155,278 Q125,285 95,295 Q75,290 65,275 Q95,255 135,245 Q165,220 175,180 Q180,150 198,138 Z" fill="#467a3f" stroke="#8ab17d" stroke-width="2"/>
+                    <path d="M55,295 Q75,305 62,340 Q42,348 30,320 Q35,300 55,295 Z" fill="#3a6b35" stroke="#8ab17d" stroke-width="2"/>
+                    <text x="105" y="155" fill="rgba(255,255,255,0.45)" font-size="13" font-weight="bold">日本海</text>
+                    <text x="165" y="242" fill="rgba(255,255,255,0.65)" font-size="16" font-weight="bold">日本</text>
+                </svg>
+            </div>
+            <!-- 使用者上傳的日本衛星地圖 -->
+            <img src="image_5bc8bc.jpg" alt="日本拉麵巡迴衛星地圖" class="map-img" onerror="this.style.display='none'">
+            <!-- 動態產生發光城市圖釘 -->
+            <div id="city-pins-container"></div>
         </div>
 
-        <div class="group-label">3. 加入配料 (可複選)</div>
-        <div class="btn-grid">
-            <button onclick="addTopping('叉燒', '🥩')">🥩 叉燒</button>
-            <button onclick="addTopping('溏心蛋', '🥚')">🥚 溏心蛋</button>
-            <button onclick="addTopping('蔥花', '🌿')">🌿 蔥花</button>
-            <button onclick="addTopping('海苔', '⬛')">⬛ 海苔</button>
-            <button onclick="addTopping('玉米', '🌽')">🌽 玉米</button>
-            <button onclick="addTopping('魚板', '🍥')">🍥 魚板</button>
-        </div>
-
-        <div class="action-row">
-            <button class="btn-clear" onclick="resetBowl()">🗑️ 重做</button>
-            <button class="btn-serve" onclick="serveRamen()">🔔 上菜！</button>
+        <!-- 選中城市的資訊卡片 -->
+        <div class="city-card" id="city-card">
+            <div class="flex justify-between items-start gap-2">
+                <div>
+                    <div class="text-base font-black text-amber-300" id="card-city-name">札幌</div>
+                    <div class="text-xs text-amber-100/85 mt-0.5" id="card-specialty">味噌湯底 + 捲麵 + 玉米/奶油風味</div>
+                </div>
+                <span class="text-xs font-bold bg-stone-800 text-amber-300 px-2 py-1 rounded-md whitespace-nowrap" id="card-highscore">最高 ¥0</span>
+            </div>
+            <div class="flex justify-between items-center mt-3 pt-2 border-t border-amber-200/20">
+                <span class="text-xs font-bold text-emerald-300" id="card-goal">目標營業額：¥900</span>
+                <button type="button" class="bg-amber-400 hover:bg-amber-300 text-stone-950 font-black text-sm px-4 py-1.5 rounded-lg shadow cursor-pointer" onclick="startSelectedCity()">在此開店</button>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- 開始 / 結束畫面 -->
+<!-- 開始與結束彈窗 -->
 <div class="overlay" id="overlay">
     <div class="modal">
-        <h2 id="modal-title">歡迎光臨拉麵魂！</h2>
-        <p id="modal-desc">在 90 秒內依照客人點單製作拉麵。<br>連擊越高，小費越多！</p>
-        <button onclick="startGame()" id="start-btn">開始營業</button>
+        <div class="text-5xl mb-3">🍜</div>
+        <h2 class="text-2xl font-black text-amber-300 mb-2" id="modal-title">歡迎光臨拉麵魂！</h2>
+        <p class="text-sm text-amber-50/90 leading-relaxed" id="modal-desc">
+            在 90 秒內依照客人點單製作拉麵。<br>
+            前往日本五大拉麵名城巡迴開店！<br>
+            連續做對（Combo）小費會越來越豐厚。
+        </p>
+        <div class="flex flex-col gap-2 mt-4">
+            <button type="button" class="modal-btn !mt-0" id="start-btn" onclick="openMapView()">🗺️ 選擇城市開店</button>
+            <button type="button" class="text-xs font-bold text-amber-200/80 hover:text-amber-300 underline cursor-pointer bg-transparent border-0" onclick="startCityGame(currentCity.id)">直接從目前城市開始</button>
+        </div>
     </div>
 </div>
 
 <script>
+    // 音效引擎 (Web Audio API，無須外部音檔)
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12) {
+        try {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+            // 忽略瀏覽器音效限制錯誤
+        }
+    }
+
+    function playSoundCorrect() {
+        playTone(523.25, 'triangle', 0.12, 0.14);
+        setTimeout(() => playTone(659.25, 'triangle', 0.14, 0.14), 80);
+        setTimeout(() => playTone(783.99, 'triangle', 0.22, 0.16), 160);
+    }
+
+    function playSoundWrong() {
+        playTone(190, 'sawtooth', 0.18, 0.12);
+        setTimeout(() => playTone(150, 'sawtooth', 0.25, 0.12), 110);
+    }
+
+    function playSoundClick() {
+        playTone(440, 'sine', 0.05, 0.06);
+    }
+
+    // 食材資料定義
     const NOODLES = ['細麵', '粗麵', '捲麵'];
     const BROTHS = [
         { name: '醬油', color: '#5c2c16' },
@@ -279,6 +548,71 @@
         { name: '魚板', icon: '🍥' }
     ];
 
+    // 日本五大拉麵城市資料 (對應上傳衛星地圖座標)
+    const CITIES = [
+        {
+            id: 'sapporo',
+            name: '札幌',
+            top: '18%',
+            left: '71%',
+            specialty: '味噌湯底 + 捲麵 + 玉米/奶油風味',
+            goal: 900,
+            preferredBroths: ['味噌'],
+            preferredNoodles: ['捲麵'],
+            preferredToppings: ['玉米', '叉燒', '蔥花']
+        },
+        {
+            id: 'hakodate',
+            name: '函館',
+            top: '27%',
+            left: '66%',
+            specialty: '清爽鹽味/味噌 + 細麵 + 魚板/海苔',
+            goal: 800,
+            preferredBroths: ['味噌', '醬油'],
+            preferredNoodles: ['細麵'],
+            preferredToppings: ['魚板', '海苔', '蔥花']
+        },
+        {
+            id: 'tokyo',
+            name: '東京',
+            top: '65%',
+            left: '64%',
+            specialty: '醬油湯底 + 細麵 + 海苔/魚板/溏心蛋',
+            goal: 800,
+            preferredBroths: ['醬油'],
+            preferredNoodles: ['細麵'],
+            preferredToppings: ['海苔', '魚板', '溏心蛋']
+        },
+        {
+            id: 'osaka',
+            name: '大阪',
+            top: '71%',
+            left: '41%',
+            specialty: '醬油/豚骨混合 + 粗麵 + 叉燒/蔥花',
+            goal: 850,
+            preferredBroths: ['醬油', '豚骨'],
+            preferredNoodles: ['粗麵'],
+            preferredToppings: ['叉燒', '蔥花']
+        },
+        {
+            id: 'fukuoka',
+            name: '福岡',
+            top: '77%',
+            left: '10%',
+            specialty: '豚骨湯底 + 細麵 + 叉燒/蔥花',
+            goal: 950,
+            preferredBroths: ['豚骨'],
+            preferredNoodles: ['細麵'],
+            preferredToppings: ['叉燒', '蔥花']
+        }
+    ];
+
+    const STORAGE_KEY = 'ramen_master_japan_progress_v1';
+    let progress = loadProgress();
+    let currentCity = CITIES.find(c => c.id === 'tokyo');
+    let selectedMapCity = currentCity;
+
+    // 遊戲狀態
     let score = 0;
     let combo = 0;
     let timeLeft = 90;
@@ -286,82 +620,244 @@
     let currentOrder = null;
     let playerBowl = { noodle: null, broth: null, toppings: [] };
 
+    function loadProgress() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveProgress(cityId, newScore, cleared) {
+        try {
+            const prev = progress[cityId] || { highScore: 0, cleared: false };
+            progress[cityId] = {
+                highScore: Math.max(prev.highScore, newScore),
+                cleared: prev.cleared || cleared
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (e) {
+            // 忽略儲存錯誤
+        }
+    }
+
+    /**
+     * 開啟日本拉麵巡迴地圖
+     */
+    function openMapView() {
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
+        }
+        playSoundClick();
+        document.getElementById('overlay').classList.add('hidden');
+        document.getElementById('game-view').classList.add('hidden');
+        document.getElementById('map-view').classList.remove('hidden');
+        renderMapPins();
+        selectMapCity(currentCity.id);
+    }
+
+    function renderMapPins() {
+        const container = document.getElementById('city-pins-container');
+        container.innerHTML = '';
+        let clearedCount = 0;
+
+        CITIES.forEach(city => {
+            const stat = progress[city.id];
+            if (stat && stat.cleared) clearedCount++;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'city-pin';
+            if (stat && stat.cleared) btn.classList.add('cleared');
+            if (selectedMapCity && selectedMapCity.id === city.id) btn.classList.add('active');
+            btn.style.top = city.top;
+            btn.style.left = city.left;
+            btn.textContent = (stat && stat.cleared ? '✅ ' : '') + city.name;
+            btn.onclick = () => {
+                playSoundClick();
+                selectMapCity(city.id);
+            };
+            container.appendChild(btn);
+        });
+
+        document.getElementById('map-progress').textContent = `已征服 ${clearedCount} / ${CITIES.length} 城市`;
+    }
+
+    function selectMapCity(cityId) {
+        const city = CITIES.find(c => c.id === cityId);
+        if (!city) return;
+        selectedMapCity = city;
+        const stat = progress[city.id] || { highScore: 0, cleared: false };
+
+        document.getElementById('card-city-name').textContent = `${city.name} ${stat.cleared ? '✅ 已征服' : ''}`;
+        document.getElementById('card-specialty').textContent = `招牌：${city.specialty}`;
+        document.getElementById('card-highscore').textContent = `最高 ¥${stat.highScore}`;
+        document.getElementById('card-goal').textContent = `目標營業額：¥${city.goal}`;
+        renderMapPins();
+    }
+
+    function startSelectedCity() {
+        startCityGame(selectedMapCity.id);
+    }
+
+    function startCityGame(cityId) {
+        const city = CITIES.find(c => c.id === cityId) || CITIES[2];
+        currentCity = city;
+        document.getElementById('city-badge').textContent = city.name;
+        document.getElementById('order-goal-label').textContent = `目標 ¥${city.goal}`;
+        document.getElementById('map-view').classList.add('hidden');
+        document.getElementById('game-view').classList.remove('hidden');
+        startGame();
+    }
+
+    /**
+     * 開始新遊戲
+     */
     function startGame() {
         score = 0;
         combo = 0;
         timeLeft = 90;
+        document.getElementById('status-msg').textContent = '';
         updateHUD();
         document.getElementById('overlay').classList.add('hidden');
         nextOrder();
-        clearInterval(timer);
+
+        if (timer) clearInterval(timer);
         timer = setInterval(() => {
             timeLeft--;
             updateHUD();
-            if (timeLeft <= 0) endGame();
+            if (timeLeft <= 0) {
+                endGame();
+            }
         }, 1000);
     }
 
+    /**
+     * 結束遊戲並顯示結算畫面
+     */
     function endGame() {
         clearInterval(timer);
-        document.getElementById('modal-title').textContent = '打烊啦！';
-        document.getElementById('modal-desc').innerHTML = `今日總營業額：<strong>¥${score}</strong><br>表現太棒了，大將！`;
-        document.getElementById('start-btn').textContent = '再玩一局';
+        timer = null;
+        const cleared = score >= currentCity.goal;
+        saveProgress(currentCity.id, score, cleared);
+
+        document.getElementById('modal-title').textContent = cleared
+            ? `🎉 征服${currentCity.name}！`
+            : `${currentCity.name}打烊啦！`;
+        document.getElementById('modal-desc').innerHTML =
+            `今日總營業額：<strong class="text-xl text-amber-300">¥${score}</strong><br>` +
+            `城市目標：¥${currentCity.goal}<br>` +
+            (cleared ? '太厲害了，大將！已獲得征服徽章 ✅' : '差一點點，下次再挑戰看看！');
+        document.getElementById('start-btn').textContent = '🗺️ 返回巡迴地圖';
         document.getElementById('overlay').classList.remove('hidden');
     }
 
+    /**
+     * 產生下一位客人的隨機訂單 (70% 機率偏向該城市招牌口味)
+     */
     function nextOrder() {
         resetBowl();
-        const noodle = NOODLES[Math.floor(Math.random() * NOODLES.length)];
-        const broth = BROTHS[Math.floor(Math.random() * BROTHS.length)];
-        const toppingCount = Math.floor(Math.random() * 3) + 1; // 1~3 種配料
-        const shuffled = [...TOPPINGS].sort(() => 0.5 - Math.random());
-        const chosenToppings = shuffled.slice(0, toppingCount);
+        const useSpecialty = Math.random() < 0.7;
+
+        const noodle = useSpecialty
+            ? currentCity.preferredNoodles[Math.floor(Math.random() * currentCity.preferredNoodles.length)]
+            : NOODLES[Math.floor(Math.random() * NOODLES.length)];
+
+        const brothName = useSpecialty
+            ? currentCity.preferredBroths[Math.floor(Math.random() * currentCity.preferredBroths.length)]
+            : BROTHS[Math.floor(Math.random() * BROTHS.length)].name;
+
+        const toppingCount = Math.floor(Math.random() * 2) + 2; // 2 ~ 3 種配料
+        let pool = useSpecialty
+            ? TOPPINGS.filter(t => currentCity.preferredToppings.includes(t.name))
+            : [...TOPPINGS];
+        if (pool.length < toppingCount) {
+            const extras = TOPPINGS.filter(t => !pool.some(p => p.name === t.name));
+            pool = pool.concat(extras.sort(() => 0.5 - Math.random()).slice(0, toppingCount - pool.length));
+        }
+        const chosenToppings = pool.sort(() => 0.5 - Math.random()).slice(0, toppingCount);
 
         currentOrder = {
             noodle,
-            broth: broth.name,
+            broth: brothName,
             toppings: chosenToppings.map(t => t.name).sort()
         };
 
-        const toppingText = chosenToppings.map(t => t.icon + t.name).join(' + ');
-        document.getElementById('order-text').textContent = `${broth.name}湯 / ${noodle} / ${toppingText}`;
+        const toppingText = chosenToppings.map(t => `${t.icon}${t.name}`).join(' + ');
+        document.getElementById('order-text').textContent = `${brothName}湯 / ${noodle} / ${toppingText}`;
     }
 
-    function setNoodle(name) {
+    /**
+     * 選擇麵條
+     */
+    function setNoodle(name, btnEl) {
+        playSoundClick();
         playerBowl.noodle = name;
+        document.getElementById('selected-noodle').textContent = name;
+        document.querySelectorAll('.ing-btn[data-type="noodle"]').forEach(b => b.classList.remove('selected'));
+        if (btnEl) btnEl.classList.add('selected');
         renderBowl();
     }
 
-    function setBroth(name, color) {
+    /**
+     * 選擇湯底
+     */
+    function setBroth(name, color, btnEl) {
+        playSoundClick();
         playerBowl.broth = name;
+        document.getElementById('selected-broth').textContent = name;
         document.getElementById('bowl-broth').style.backgroundColor = color;
+        document.querySelectorAll('.ing-btn[data-type="broth"]').forEach(b => b.classList.remove('selected'));
+        if (btnEl) btnEl.classList.add('selected');
     }
 
+    /**
+     * 加入配料 (最多 5 個)
+     */
     function addTopping(name, icon) {
         if (playerBowl.toppings.length < 5) {
+            playSoundClick();
             playerBowl.toppings.push({ name, icon });
+            document.getElementById('selected-toppings-count').textContent = `${playerBowl.toppings.length} / 5`;
             renderBowl();
         }
     }
 
+    /**
+     * 清空並重做拉麵碗
+     */
     function resetBowl() {
         playerBowl = { noodle: null, broth: null, toppings: [] };
         document.getElementById('bowl-broth').style.backgroundColor = 'transparent';
         document.getElementById('bowl-content').innerHTML = '';
+        document.getElementById('selected-noodle').textContent = '未選擇';
+        document.getElementById('selected-broth').textContent = '未選擇';
+        document.getElementById('selected-toppings-count').textContent = '0 / 5';
+        document.querySelectorAll('.ing-btn.selected').forEach(b => b.classList.remove('selected'));
     }
 
+    /**
+     * 重新繪製碗內的麵條與配料圖示
+     */
     function renderBowl() {
         const content = document.getElementById('bowl-content');
         let html = '';
-        if (playerBowl.noodle) html += `<span title="${playerBowl.noodle}">🍜</span>`;
+        if (playerBowl.noodle) {
+            html += `<span class="pop-in" title="${playerBowl.noodle}">🍜</span>`;
+        }
         playerBowl.toppings.forEach(t => {
-            html += `<span title="${t.name}">${t.icon}</span>`;
+            html += `<span class="pop-in" title="${t.name}">${t.icon}</span>`;
         });
         content.innerHTML = html;
     }
 
+    /**
+     * 送出拉麵並比對訂單
+     */
     function serveRamen() {
-        if (!currentOrder) return;
+        if (!currentOrder || !timer) return;
         const playerToppingsSorted = playerBowl.toppings.map(t => t.name).sort();
         const isCorrect =
             playerBowl.noodle === currentOrder.noodle &&
@@ -370,6 +866,7 @@
 
         const msgEl = document.getElementById('status-msg');
         if (isCorrect) {
+            playSoundCorrect();
             combo++;
             const earned = 100 + combo * 20;
             score += earned;
@@ -377,6 +874,7 @@
             msgEl.textContent = `美味！ +¥${earned} (連擊 x${combo})`;
             nextOrder();
         } else {
+            playSoundWrong();
             combo = 0;
             msgEl.style.color = '#ff6b6b';
             msgEl.textContent = '做錯了！客人有點失望...';
@@ -385,6 +883,9 @@
         updateHUD();
     }
 
+    /**
+     * 更新頂部狀態列數值
+     */
     function updateHUD() {
         document.getElementById('score').textContent = score;
         document.getElementById('combo').textContent = combo;
